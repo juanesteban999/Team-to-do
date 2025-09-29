@@ -1,16 +1,69 @@
-# React + Vite
+TEAM-TO-DO
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Este proyecto es una aplicación de gestión de tareas desarrollada con React y Vite, que incluye un sistema de autenticación, manejo de estado global con Context API, persistencia de datos en el navegador mediante LocalStorage, y estilos personalizados con TailwindCSS.
 
-Currently, two official plugins are available:
+La aplicación permite a los usuarios iniciar sesión, crear, buscar y eliminar tareas de manera sencilla, manteniendo los datos incluso después de cerrar el navegador.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+🚀 Tecnologías utilizadas
 
-## React Compiler
+React – Librería principal para la construcción de interfaces.
 
-The React Compiler is not enabled on this template. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Vite – Herramienta de desarrollo rápida y ligera.
 
-## Expanding the ESLint configuration
+TailwindCSS – Framework de estilos para diseño responsivo.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Context API – Manejo de estado global.
+
+LocalStorage – Almacenamiento local en el navegador.
+
+📂 Estructura del proyecto
+
+components/ → Contiene los componentes principales como Login, TaskForm, TaskList, TaskItem, SearchBar, Loading y EmptyState.
+
+context/ → Define el AuthContext, encargado del manejo de la autenticación.
+
+hooks/ → Incluye el hook personalizado useLocalStorage para persistir datos.
+
+styles/ → Contiene los estilos globales de la aplicación.
+
+PrivateRoute.jsx → Manejo de rutas privadas y autenticación.
+
+App.jsx y main.jsx → Archivos base de la aplicación.
+
+Instalación y ejecución
+
+Clonar el repositorio:
+
+git clone https://github.com/tuusuario/Trabajo-Yeison-main.git
+cd Trabajo-Yeison-main
+
+
+Instalar dependencias:
+
+npm install
+
+
+Ejecutar en modo desarrollo:
+
+npm run dev
+
+
+Compilar para producción:
+
+npm run build
+
+🔑 Funcionalidades principales
+
+Inicio de sesión con rutas privadas.
+
+Creación, búsqueda y eliminación de tareas.
+
+Persistencia de datos con almacenamiento local.
+
+Interfaz responsiva y moderna con TailwindCSS.
+
+Manejo de estado global con Context API.
+
+👨‍💻 Autor
+
+Proyecto realizado por Andres Felipe Copete Palacios y Juan Mendez
