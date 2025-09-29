@@ -1,14 +1,22 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useNavigate } from "react-router-dom"; // 👈 importa esto
 
 export default function Login() {
   const { login } = useAuth();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState(null); // 👈 manejar error
+  const navigate = useNavigate(); // 👈 hook para redirigir
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    login(username, password);
+    const success = login(username, password);
+    if (success) {
+      navigate("/"); // 👈 manda al home (donde están las tareas)
+    } else {
+      setError("Usuario o contraseña incorrectos");
+    }
   };
 
   return (
@@ -32,8 +40,7 @@ export default function Login() {
       <div className="city"></div>
 
       {/* 📦 Caja de login */}
-      <div className="relative z-10 w-full max-w-md bg-purple-950/80 backdrop-blur-md p-6 rounded-xl shadow-lg border border-purple-700 
-                      transform -translate-y-23">
+      <div className="relative z-10 w-full max-w-md bg-purple-950/80 backdrop-blur-md p-6 rounded-xl shadow-lg border border-purple-700 transform -translate-y-23">
         <h2 className="text-center text-2xl font-bold mb-6 glow-text">
           Iniciar sesión
         </h2>
@@ -52,10 +59,10 @@ export default function Login() {
             onChange={(e) => setPassword(e.target.value)}
             className="w-full p-2 rounded-lg border border-purple-600 bg-purple-900/60 text-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-400"
           />
-          <button
-            type="submit"
-            className="button-primary w-full"
-          >
+
+          {error && <p className="text-red-400 text-sm">{error}</p>} {/* 👈 mensaje de error */}
+
+          <button type="submit" className="button-primary w-full">
             ✨ Entrar
           </button>
         </form>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "./context/AuthContext";
 import Login from "./components/Login";
 import TaskForm from "./components/TaskForm";
@@ -6,59 +6,98 @@ import TaskList from "./components/TaskList";
 import SearchBar from "./components/SearchBar";
 import EmptyState from "./components/EmptyState";
 import Loading from "./components/Loading";
-import useLocalStorage from "./hooks/useLocalStorage";
+import axios from "axios"; // 👈 nuevo
 
 export default function App() {
   const { user, logout } = useAuth();
-  const [tasks, setTasks] = useLocalStorage("tasks", []);
+  const [tasks, setTasks] = useState([]); // 👈 ahora solo useState
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
 
+  // 👇 traer las tareas desde db.json al montar
+  useEffect(() => {
+    const fetchTasks = async () => {
+      setLoading(true);
+      try {
+        const res = await axios.get("http://localhost:4000/tasks");
+        setTasks(res.data);
+      } catch (error) {
+        console.error("Error al cargar las tareas:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchTasks();
+  }, []);
+
   if (!user) return <Login />;
 
-  const addTask = (title, description) => {
+  // ➕ agregar tarea a db.json
+  const addTask = async (title, description) => {
     setLoading(true);
-    setTimeout(() => {
+    try {
       const newTask = {
-        id: Date.now(),
         author: user.username,
         title,
         description,
         completed: false,
       };
-      setTasks([...tasks, newTask]);
+      const res = await axios.post("http://localhost:4000/tasks", newTask);
+      setTasks([...tasks, res.data]);
+    } catch (error) {
+      console.error("Error al agregar tarea:", error);
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   };
 
-  const toggleTask = (id) => {
-    setTasks(
-      tasks.map((t) =>
-        t.id === id ? { ...t, completed: !t.completed } : t
-      )
-    );
+  // ✅ cambiar estado completado
+  const toggleTask = async (id) => {
+    const task = tasks.find((t) => t.id === id);
+    if (!task) return;
+    try {
+      const updated = { ...task, completed: !task.completed };
+      await axios.put(`http://localhost:4000/tasks/${id}`, updated);
+      setTasks(tasks.map((t) => (t.id === id ? updated : t)));
+    } catch (error) {
+      console.error("Error al actualizar tarea:", error);
+    }
   };
 
-  const deleteTask = (id) => {
-    setTasks(tasks.filter((t) => t.id !== id));
+  // 🗑️ eliminar tarea
+  const deleteTask = async (id) => {
+    try {
+      await axios.delete(`http://localhost:4000/tasks/${id}`);
+      setTasks(tasks.filter((t) => t.id !== id));
+    } catch (error) {
+      console.error("Error al eliminar tarea:", error);
+    }
   };
 
-  const editTask = (id, newTitle, newDescription) => {
-    setTasks(
-      tasks.map((t) =>
-        t.id === id
-          ? { ...t, title: newTitle, description: newDescription }
-          : t
-      )
-    );
+  // ✏️ editar tarea
+  const editTask = async (id, newTitle, newDescription) => {
+    const task = tasks.find((t) => t.id === id);
+    if (!task) return;
+    try {
+      const updated = { ...task, title: newTitle, description: newDescription };
+      await axios.put(`http://localhost:4000/tasks/${id}`, updated);
+      setTasks(tasks.map((t) => (t.id === id ? updated : t)));
+    } catch (error) {
+      console.error("Error al editar tarea:", error);
+    }
   };
 
+  // 🔎 filtrado de búsqueda
   const filtered = tasks.filter(
     (t) =>
       t.author.toLowerCase().includes(search.toLowerCase()) ||
       t.title.toLowerCase().includes(search.toLowerCase()) ||
       t.description.toLowerCase().includes(search.toLowerCase())
   );
+
+  // 📌 separar pendientes y completadas
+  const pendingTasks = filtered.filter((t) => !t.completed);
+  const completedTasks = filtered.filter((t) => t.completed);
 
   if (loading) return <Loading />;
 
@@ -99,11 +138,26 @@ export default function App() {
         <SearchBar search={search} setSearch={setSearch} />
         <TaskForm addTask={addTask} />
 
-        {filtered.length === 0 ? (
+        {/* 📌 Tareas pendientes */}
+        <h2 className="text-xl font-semibold mt-6 mb-2 text-yellow-300">⏳ Pendientes</h2>
+        {pendingTasks.length === 0 ? (
           <EmptyState />
         ) : (
           <TaskList
-            tasks={filtered}
+            tasks={pendingTasks}
+            toggleTask={toggleTask}
+            deleteTask={deleteTask}
+            editTask={editTask}
+          />
+        )}
+
+        {/* 📌 Tareas completadas */}
+        <h2 className="text-xl font-semibold mt-6 mb-2 text-green-400">✅ Completadas</h2>
+        {completedTasks.length === 0 ? (
+          <p className="text-gray-400">No hay tareas completadas.</p>
+        ) : (
+          <TaskList
+            tasks={completedTasks}
             toggleTask={toggleTask}
             deleteTask={deleteTask}
             editTask={editTask}
